@@ -100,29 +100,40 @@ export function getMaskDisplay(mask: string | undefined, maskCharData: IMaskValu
     lastDisplayIndex = maskCharData[0].displayIndex - 1;
   }
 
+  // Track offset for removed characters when maskChar is ''
+  let offset = 0;
+
   /**
    * For each input value, replace the character in the maskDisplay with the value.
    * If there is no value set for the format character, use the maskChar.
    */
   for (const charData of maskCharData) {
-    let nextChar = ' ';
+    const adjustedIndex = charData.displayIndex - offset;
+    let nextChar: string;
+
     if (charData.value) {
       nextChar = charData.value;
       if (charData.displayIndex > lastDisplayIndex) {
         lastDisplayIndex = charData.displayIndex;
       }
+    } else if (maskChar !== undefined) {
+      nextChar = maskChar;
     } else {
-      if (maskChar) {
-        nextChar = maskChar;
-      }
+      nextChar = ' ';
     }
 
-    // Insert the character into the maskdisplay at its corresponding index
-    maskDisplay = maskDisplay.slice(0, charData.displayIndex) + nextChar + maskDisplay.slice(charData.displayIndex + 1);
+    if (nextChar === '') {
+      // Remove this position entirely when maskChar is ''
+      maskDisplay = maskDisplay.slice(0, adjustedIndex) + maskDisplay.slice(adjustedIndex + 1);
+      offset++;
+    } else {
+      // Insert the character into the maskdisplay at its corresponding index
+      maskDisplay = maskDisplay.slice(0, adjustedIndex) + nextChar + maskDisplay.slice(adjustedIndex + 1);
+    }
   }
 
   // Cut off all mask characters after the last filled format value
-  if (!maskChar) {
+  if (maskChar === undefined) {
     maskDisplay = maskDisplay.slice(0, lastDisplayIndex + 1);
   }
 
