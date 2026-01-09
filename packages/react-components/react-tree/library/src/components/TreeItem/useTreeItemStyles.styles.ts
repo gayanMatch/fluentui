@@ -76,6 +76,14 @@ export const useTreeItemStyles_unstable = (state: TreeItemState): TreeItemState 
     state.root.className,
   );
 
+  // For levels beyond 10, apply the CSS variable directly via inline style
+  if (!isStaticallyDefinedLevel(level)) {
+    state.root.style = {
+      [treeItemLevelToken]: level,
+      ...state.root.style,
+    };
+  }
+
   return state;
 };
 
